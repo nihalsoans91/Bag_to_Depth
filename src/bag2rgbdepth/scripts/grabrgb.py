@@ -57,6 +57,7 @@ if __name__ == '__main__':
 
     rospy.init_node("grabrgb")
     rospy.loginfo("Running RGB Grabber -> %s", output_folder)
-    rospy.Subscriber("/camera/rgb/image_raw", Image, grabrgb)
+    rospy.Subscriber("/camera/rgb/image_raw", Image, grabrgb,
+                     queue_size=30, buff_size=2 ** 26)
     rospy.spin()
     rospy.loginfo("RGB Grabber done. Saved %d frames.", i)

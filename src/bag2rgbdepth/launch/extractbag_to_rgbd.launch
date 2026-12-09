@@ -1,5 +1,14 @@
 <launch>
+  <arg name="out"         default="$(env PWD)/rgbd_out"/>
+  <arg name="rgb_topic"   default="/camera/rgb/image_raw"/>
+  <arg name="depth_topic" default="/camera/depth_registered/image_raw"/>
+  <arg name="slop"        default="0.02"/>
+
   <node name="bag2rgbdepth_node" pkg="bag2rgbdepth" type="bag2rgbdepth_node" output="screen">
-    <param name="folder_extract_location" value="./"/>
+    <param name="folder_extract_location" value="$(arg out)"/>
+    <param name="rgb_topic"   value="$(arg rgb_topic)"/>
+    <param name="depth_topic" value="$(arg depth_topic)"/>
+    <param name="slop"        value="$(arg slop)"/>
+    <param name="queue_size"  value="30"/>
   </node>
 </launch>

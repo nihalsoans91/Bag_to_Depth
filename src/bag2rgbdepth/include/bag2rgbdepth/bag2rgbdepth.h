@@ -1,22 +1,21 @@
 #pragma once
 
-#include <ros/package.h>
 #include <ros/ros.h>
-#include <ros/console.h>
-#include <image_transport/image_transport.h>
+#include <sensor_msgs/Image.h>
 #include <sensor_msgs/image_encodings.h>
-#include <opencv2/highgui/highgui.hpp>
+#include <message_filters/subscriber.h>
+#include <message_filters/synchronizer.h>
+#include <message_filters/sync_policies/approximate_time.h>
 #include <cv_bridge/cv_bridge.h>
-#include <sys/stat.h>
+#include <opencv2/imgcodecs.hpp>
 
-void RGBCallback(const sensor_msgs::ImageConstPtr& msg);
-void DepthCallback(const sensor_msgs::ImageConstPtr& msg);
+#include <cstdint>
+#include <fstream>
+#include <string>
 
-extern bool firstRGB;
-extern bool firstDepth;
-extern uint64_t rgbImages;
-extern uint64_t depthImages;
-extern image_transport::CameraSubscriber subdepth;
-extern image_transport::CameraSubscriber subrgb;
-extern cv_bridge::CvImagePtr cv_ptr_rgb;
-extern std::string filename_home;
+typedef message_filters::sync_policies::ApproximateTime<sensor_msgs::Image, sensor_msgs::Image>
+    RGBDSyncPolicy;
+
+// Called once per synchronized RGB+depth pair; saves both under the same index.
+void RGBDCallback(const sensor_msgs::ImageConstPtr& rgb_msg,
+                  const sensor_msgs::ImageConstPtr& depth_msg);

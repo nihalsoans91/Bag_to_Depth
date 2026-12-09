@@ -1,31 +1,16 @@
 #!/bin/bash
+# Extract timestamp-synchronized RGB + depth from every bag under the current
+# directory (or the directories given as arguments). Reads bags directly:
+# no roscore and no `rosbag play` needed. Output: <bag>_rgbd/ next to each bag.
+# Extra options are passed to bag2rgbd.py, e.g. --max-dt 0.01 --rgb-topic /x
 set -euo pipefail
-
 SCRIPTS_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-for d in */; do
-    echo "Processing directory: $d"
-    bag_files=$(ls "$d"*.bag 2>/dev/null || true)
-    if [ -z "$bag_files" ]; then
-        echo "  No .bag files found in $d, skipping."
-        continue
-    fi
-
-    i=1
-    for f in $bag_files; do
-        rgb_out="$d/rgb_images$i"
-        depth_out="$d/depth_images$i"
-        mkdir -p "$rgb_out" "$depth_out"
-
-        echo "  Extracting RGB+depth from $f"
-        python3 "$SCRIPTS_DIR/grabrgbdepth.py" "$rgb_out" "$depth_out" &
-        GRABBER_PID=$!
-        rosbag play "$f"
-        sleep 2
-        kill "$GRABBER_PID" 2>/dev/null || true
-
-        i=$((i + 1))
-    done
+dirs=()
+opts=()
+for a in "$@"; do
+    if [[ "$a" == -* || ${#opts[@]} -gt 0 ]]; then opts+=("$a"); else dirs+=("$a"); fi
 done
+[ ${#dirs[@]} -eq 0 ] && dirs=(.)
 
-echo "Done."
+exec python3 "$SCRIPTS_DIR/bag2rgbd.py" "${dirs[@]}" "${opts[@]+"${opts[@]}"}"

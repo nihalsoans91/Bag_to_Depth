@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 2.8.3)
 project(bag2rgbdepth)
 
 ## Compile as C++11, supported in ROS Kinetic and newer
-add_compile_options(-std=c++11)
+add_compile_options(-std=c++14)
 
 ## Find catkin macros and libraries
 ## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
@@ -11,10 +11,11 @@ find_package(catkin REQUIRED COMPONENTS
   roscpp
   rospy
   std_msgs
-  image_transport
+  sensor_msgs
+  message_filters
   cv_bridge
 )
-find_package(OpenCV 3 REQUIRED)
+find_package(OpenCV REQUIRED)
 
 ## System dependencies are found with CMake's conventions
 # find_package(Boost REQUIRED COMPONENTS system)
@@ -108,7 +109,7 @@ find_package(OpenCV 3 REQUIRED)
 catkin_package(
 #  INCLUDE_DIRS include
 #  LIBRARIES bag2rgbdepth
-  CATKIN_DEPENDS roscpp rospy std_msgs image_transport cv_bridge
+  CATKIN_DEPENDS roscpp rospy std_msgs sensor_msgs message_filters cv_bridge
 #  DEPENDS system_lib
 )
 

@@ -1,0 +1,6 @@
+# For the offline extractor scripts/bag2rgbd.py (no ROS install needed)
+rosbags>=0.10
+numpy
+opencv-python-headless
+# tests
+pytest
