@@ -2,3 +2,6 @@ build
 devel
 .catkin_workspace
 *.vscode*
+__pycache__/
+.pytest_cache/
+*_rgbd/

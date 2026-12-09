@@ -30,8 +30,12 @@ def checkdepth(msg):
         rospy.logerr("cv_bridge error: %s", e)
         return
 
-    numpy_image = np.array(cv_image, dtype=np.uint16)
-    image_visual = normalize_depth(cv_image, np.max(cv_image))
+    if msg.encoding == "32FC1":  # metres, NaN = invalid -> uint16 millimetres
+        mm = np.nan_to_num(cv_image, nan=0.0, posinf=0.0, neginf=0.0) * 1000.0
+        numpy_image = np.clip(np.rint(mm), 0, 65535).astype(np.uint16)
+    else:
+        numpy_image = np.array(cv_image, dtype=np.uint16)
+    image_visual = normalize_depth(numpy_image, np.max(numpy_image))
 
     if first_flag:
         first_flag = False
@@ -65,6 +69,7 @@ if __name__ == '__main__':
 
     rospy.init_node("grabdepth")
     rospy.loginfo("Running Depth Grabber -> %s", output_folder)
-    rospy.Subscriber("/camera/depth_registered/image_raw", Image, checkdepth)
+    rospy.Subscriber("/camera/depth_registered/image_raw", Image, checkdepth,
+                     queue_size=30, buff_size=2 ** 26)
     rospy.spin()
     rospy.loginfo("Depth Grabber done. Saved %d frames.", i)
